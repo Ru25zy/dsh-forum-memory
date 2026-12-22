@@ -51,3 +51,13 @@ test('Markdown escaping and inline formatting stay bounded', () => {
   assert.ok(html.includes('const x = &quot;&lt;&amp;&gt;&quot;'))
   assert.equal(html.includes('<script>'), false)
 })
+
+test('the English locale copy contains no Chinese and has the same keys as Chinese', () => {
+  const messages = client.__test.messages
+  assert.equal(messages.en.title, 'Memory forum')
+  assert.equal(messages.zh.title, '记忆论坛')
+  assert.deepEqual(Object.keys(messages.en).sort(), Object.keys(messages.zh).sort())
+  for (const [key, value] of Object.entries(messages.en)) {
+    assert.equal(/[\u3400-\u9fff]/.test(value), false, 'English copy contains Chinese in ' + key)
+  }
+})

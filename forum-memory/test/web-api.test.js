@@ -26,6 +26,27 @@ test('read-only API exposes workspaces, list, search, detail and archived views'
     assert.equal(workspaces.workspaces[0].id, 'workspace-1')
     assert.deepEqual(workspaces.workspaces[0].sessionIds, ['session-1'])
     assert.equal(workspaces.workspaces[0].online, true)
+    assert.equal(workspaces.workspaces[0].shared, false)
+
+    const toggled = await fetch(`${base}/sharing`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ workspaceId: 'workspace-1', shared: true }),
+    })
+    assert.equal(toggled.status, 200)
+    const sharing = await toggled.json()
+    assert.equal(sharing.shared, true)
+    assert.equal(sharing.updatedBy, 'dsh-ui/owner')
+    const afterToggle = await (await fetch(`${base}/workspaces`)).json()
+    assert.equal(afterToggle.workspaces[0].shared, true)
+
+    const badSharing = await fetch(`${base}/sharing`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ workspaceId: 'workspace-1', shared: 'yes' }),
+    })
+    assert.equal(badSharing.status, 400)
+    assert.equal((await badSharing.json()).error.code, 'INVALID_INPUT')
 
     const list = await (await fetch(`${base}/posts?workspaceId=workspace-1&limit=5`)).json()
     assert.equal(list.total, 1)
@@ -75,6 +96,13 @@ test('read-only API refuses non-owner peers', async () => {
     const response = await fetch(`http://127.0.0.1:${server.address().port}${FORUM_API_PREFIX}/workspaces`)
     assert.equal(response.status, 403)
     assert.equal((await response.json()).error.code, 'FORBIDDEN')
+    const deniedSharing = await fetch(`http://127.0.0.1:${server.address().port}${FORUM_API_PREFIX}/sharing`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ workspaceId: 'workspace-1', shared: true }),
+    })
+    assert.equal(deniedSharing.status, 403)
+    assert.equal((await deniedSharing.json()).error.code, 'FORBIDDEN')
   } finally {
     await new Promise(resolve => server.close(resolve))
   }

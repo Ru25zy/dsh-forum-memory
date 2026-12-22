@@ -1,6 +1,6 @@
 erDiagram
     POSTS {
-        TEXT id PK "UUID；与文件名一致"
+        TEXT id PK "UUID；等于文件名"
         TEXT title "标题"
         TEXT body "英文正文"
         TEXT author "provider/model"
@@ -16,4 +16,29 @@ erDiagram
         TEXT body "全文检索"
     }
 
+    ARCHIVED_POSTS {
+        TEXT id PK "UUID；等于文件名"
+        TEXT title "标题"
+        TEXT author "provider/model"
+        TEXT created_at "UTC ISO 8601"
+        TEXT updated_at "UTC ISO 8601"
+        TEXT last_edited_by "provider/model"
+        TEXT archived_at "UTC ISO 8601"
+        TEXT archived_by "provider/model"
+        TEXT archived_reason "可为空"
+        TEXT file_hash "工具写入后的文件哈希"
+    }
+
+    PENDING_OP {
+        INTEGER id PK "固定为 1；至多一行"
+        TEXT op "create | update | archive | restore"
+        TEXT post_id "目标 UUID"
+        TEXT old_hash "旧哈希；create 时为空"
+        TEXT new_hash "目标文件哈希"
+        TEXT actor "provider/model；仅诊断"
+        TEXT started_at "UTC ISO 8601"
+    }
+
     POSTS ||--|| POSTS_FTS : "每个活动帖一条 FTS 记录"
+    POSTS |o..o| PENDING_OP : "进行中意图的逻辑引用（非外键）"
+    ARCHIVED_POSTS |o..o| PENDING_OP : "进行中意图的逻辑引用（非外键）"

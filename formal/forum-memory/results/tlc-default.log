@@ -1,13 +1,13 @@
 TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
-Running breadth-first search Model-Checking with fp 103 and seed 2279772976259183133 with 4 workers on 8 cores with 3641MB heap and 64MB offheap memory [pid: 30388] (Windows 11 10.0 amd64, Amazon.com Inc. 24.0.2 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 120 and seed 7522850734868085084 with 4 workers on 8 cores with 3641MB heap and 64MB offheap memory [pid: 32056] (Windows 11 10.0 amd64, Amazon.com Inc. 24.0.2 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file <repo>\formal\forum-memory\MemoryForum.tla
-Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-8883860650711555546\Naturals.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-8883860650711555546\FiniteSets.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-8883860650711555546\_TLCTrace.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
-Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-8883860650711555546\Sequences.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-8883860650711555546\TLC.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-8883860650711555546\TLCExt.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
-Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-8883860650711555546\Integers.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-17032092901509672756\Naturals.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-17032092901509672756\FiniteSets.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-17032092901509672756\_TLCTrace.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-17032092901509672756\Sequences.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-17032092901509672756\TLC.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-17032092901509672756\TLCExt.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-default\tlc-17032092901509672756\Integers.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -19,9 +19,9 @@ Semantic processing of module MemoryForum
 Linting of module TLCExt
 Linting of module _TLCTrace
 Linting of module MemoryForum
-Starting... (2026-12-22 20:24:02)
+Starting... (2026-12-22 23:00:43)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-22 20:24:03.
+Finished computing initial states: 1 distinct state generated at 2026-12-22 23:00:44.
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
@@ -29,4 +29,4 @@ Model checking completed. No error has been found.
 1853 states generated, 1216 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 11.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 2).
-Finished in 00s at (2026-12-22 20:24:03)
+Finished in 00s at (2026-12-22 23:00:44)

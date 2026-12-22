@@ -20,10 +20,32 @@ import {
 } from './frontmatter.js'
 
 export const STORAGE_DIRECTORY = path.join('.dsh', 'forum-memory')
+export const SHARING_FILE = 'sharing.json'
 export const SCHEMA_VERSION = 1
 export const DEFAULT_PAGE_SIZE = 20
 export const MAX_PAGE_SIZE = 50
 const PENDING_MAX = 1
+
+/**
+ * Read the per-workspace read-only sharing permission. Missing or malformed
+ * state always fails closed. The flag lives beside the index so it survives
+ * a controlled index rebuild and does not need a database connection.
+ * @param {string} storageRoot
+ * @returns {{ shared: boolean, updated_at?: string, updated_by?: string }}
+ */
+export function readSharingState(storageRoot) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(path.join(storageRoot, SHARING_FILE), 'utf8'))
+    if (!parsed || parsed.version !== 1 || typeof parsed.shared !== 'boolean') return { shared: false }
+    return {
+      shared: parsed.shared === true,
+      ...(typeof parsed.updated_at === 'string' ? { updated_at: parsed.updated_at } : {}),
+      ...(typeof parsed.updated_by === 'string' ? { updated_by: parsed.updated_by } : {}),
+    }
+  } catch {
+    return { shared: false }
+  }
+}
 
 const SCHEMA_SQL = `
 CREATE TABLE posts (
@@ -398,6 +420,46 @@ export class MemoryStore {
     }
   }
 
+  /**
+   * Open an existing index without taking the writer lease or changing files.
+   * This is the read-only view used for explicitly shared workspaces. It
+   * trusts the last SQLite snapshot and does not settle pending intents;
+   * writes and index maintenance always stay with the owning writer store.
+   * @param {string} workspacePath
+   */
+  static async openReadOnly(workspacePath) {
+    if (typeof workspacePath !== 'string' || workspacePath.trim() === '') {
+      throw new ForumMemoryError(ERROR_CODES.WORKSPACE_UNAVAILABLE, 'a workspace directory is required')
+    }
+    const workspace = path.resolve(workspacePath)
+    assertWorkspaceDirectory(workspace)
+    const root = path.join(workspace, STORAGE_DIRECTORY)
+    const dbPath = path.join(root, 'index.sqlite')
+    if (!fs.existsSync(dbPath)) {
+      throw new ForumMemoryError(ERROR_CODES.INDEX_MISSING, 'this shared workspace has no readable index.sqlite')
+    }
+    let db
+    try {
+      db = new DatabaseSync(dbPath, { readOnly: true })
+      assertSchemaVersion(db)
+      db.exec('PRAGMA busy_timeout = 3000')
+    } catch (error) {
+      if (db !== undefined) {
+        try { db.close() } catch { /* ignore */ }
+      }
+      if (error instanceof ForumMemoryError) throw error
+      throw wrapIndexError(error, ERROR_CODES.INDEX_INVALID, 'Could not open shared index.sqlite')
+    }
+    return new MemoryStore({
+      workspace, root,
+      postsDir: path.join(root, 'posts'),
+      archiveDir: path.join(root, 'archive'),
+      db,
+      release: undefined,
+      options: { readOnly: true },
+    })
+  }
+
   constructor({ workspace, root, postsDir, archiveDir, db, release, options }) {
     this.workspace = workspace
     this.root = root
@@ -406,6 +468,7 @@ export class MemoryStore {
     this.db = db
     this.release = release
     this.now = options.now ?? (() => Date.now())
+    this.readOnly = options.readOnly === true
     this.closed = false
   }
 
@@ -414,6 +477,7 @@ export class MemoryStore {
   }
 
   _transaction(fn) {
+    if (this.readOnly) throw new Error('MemoryStore is read-only')
     this.db.exec('BEGIN IMMEDIATE')
     try {
       const value = fn()
@@ -459,6 +523,7 @@ export class MemoryStore {
 
   _ensureHealthy() {
     this._assertOpen()
+    if (this.readOnly) return
     const pending = this._pending()
     if (pending) this._settlePending(pending)
     this._verifyConsistency()
@@ -921,7 +986,39 @@ export class MemoryStore {
     if (this.closed) return
     this.closed = true
     try { this.db.close() } catch { /* ignore */ }
-    try { await this.release() } catch { /* ignore */ }
+    try { if (typeof this.release === 'function') await this.release() } catch { /* ignore */ }
+  }
+
+  /**
+   * The explicit read-only sharing permission for this workspace.
+   * @returns {{ shared: boolean, updated_at?: string, updated_by?: string }}
+   */
+  sharingState() {
+    this._assertOpen()
+    return readSharingState(this.root)
+  }
+
+  /**
+   * Set whether Agents in other workspaces on this DSH Host may read/search
+   * this workspace's active forum posts. The trusted user/Agent request is
+   * recorded with the model selection that changed it.
+   * @param {boolean} shared
+   * @param {string} actor
+   */
+  setShared(shared, actor) {
+    if (this.readOnly) throw new Error('MemoryStore is read-only')
+    this._ensureHealthy()
+    if (typeof shared !== 'boolean') {
+      throw new ForumMemoryError(ERROR_CODES.INVALID_INPUT, 'shared must be a boolean')
+    }
+    const state = {
+      version: 1,
+      shared,
+      updated_at: this._nextIso(),
+      updated_by: assertActor(actor),
+    }
+    atomicWrite(path.join(this.root, SHARING_FILE), Buffer.from(JSON.stringify(state, null, 2) + '\n', 'utf8'))
+    return { ...state }
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Memory forum",
-    "description": "Read-only workspace knowledge posts with Markdown source files and SQLite full-text search. Agent tools create, edit, archive, restore and read posts with host-filled metadata. The opt-in /forum-recall <question> command injects a few candidate post IDs for the Agent to read."
+    "description": "Read-only workspace knowledge posts with Markdown source files and SQLite full-text search. Agent tools create, edit, archive, restore and read posts with host-filled metadata. The opt-in /forum-recall <question> command injects a few candidate post IDs for the Agent to read, and explicitly shared workspaces can be searched read-only."
   }
 }

@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
         title: 'Memory forum',
         readonly: 'Read-only',
         eyebrow: 'Shared knowledge',
-        subtitle: 'Explicit knowledge shared by Agents. Workspaces are isolated; browsing, viewing and search are read-only.',
+        subtitle: 'Explicit knowledge shared by Agents. Each workspace stores its own posts; shared workspaces can be referenced read-only.',
         workspace: 'Workspace',
         'tabs.posts': 'Posts',
         'tabs.archive': 'Recycle bin',
@@ -69,12 +69,14 @@ window.__ModuleLoader__.load({
         'error.NOT_FOUND': 'The post was not found.',
         'error.MODEL_UNAVAILABLE': 'The calling Agent has no current model selection.',
         'workspace.offline': ' (offline)',
+        'workspace.shared': ' (shared)',
+        'sharing.label': 'Allow other workspaces to search and read this forum (read-only)',
       },
       zh: {
         title: '记忆论坛',
         readonly: '只读',
         eyebrow: '共享知识',
-        subtitle: 'Agent 共享的显式知识。按工作区隔离；只读浏览、查看与搜索。',
+        subtitle: 'Agent 共享的显式知识。各工作区独立存储；已显式共享的工作区可被只读引用。',
         workspace: '工作区',
         'tabs.posts': '帖子',
         'tabs.archive': '回收站',
@@ -128,6 +130,8 @@ window.__ModuleLoader__.load({
         'error.NOT_FOUND': '没有找到这篇帖子。',
         'error.MODEL_UNAVAILABLE': '当前 Agent 没有可用的模型选择。',
         'workspace.offline': '（不在线）',
+        'workspace.shared': '（已共享）',
+        'sharing.label': '允许其他工作区搜索并只读引用本工作区论坛',
       },
     }
 
@@ -143,6 +147,12 @@ window.__ModuleLoader__.load({
 .fm-badge { display:inline-flex; align-items:center; padding:2px 8px; border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, transparent); border-radius:999px; background:color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent); color:var(--dsw-alias-brand-primary); font-size:11px; font-weight:600; line-height:1.5; white-space:nowrap; }
 .fm-badge-archived { border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent); background:color-mix(in srgb, var(--dsw-alias-state-warn-primary) 15%, transparent); color:var(--dsw-alias-label-primary); }
 .fm-subtitle { margin:9px 0 0; color:var(--dsw-alias-label-secondary); font-size:14px; line-height:1.55; }
+.fm-sharing-row { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin:0 0 14px; padding:10px 12px; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); font-size:13px; line-height:1.5; }
+.fm-sharing-label { display:flex; align-items:flex-start; gap:8px; min-width:0; color:var(--dsw-alias-label-primary); cursor:pointer; }
+.fm-sharing-label input { flex:0 0 auto; margin:3px 0 0; accent-color:var(--dsw-alias-brand-primary); }
+.fm-sharing-label input:disabled { cursor:default; }
+.fm-sharing-text { overflow-wrap:anywhere; }
+.fm-sharing-error { flex-basis:100%; color:var(--dsw-alias-state-error-primary); font-size:12.5px; overflow-wrap:anywhere; }
 .fm-workspace-picker { flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:6px; margin-top:8px; max-width:100%; }
 .fm-picker-label { color:var(--dsw-alias-label-secondary); font-size:11px; font-weight:600; letter-spacing:.04em; }
 .fm-select-wrap { position:relative; display:inline-flex; align-items:center; max-width:100%; }
@@ -422,22 +432,26 @@ window.__ModuleLoader__.load({
 
     function createClientApi() {
       return async function api(action, params, options) {
+        const method = options?.method || 'GET'
         const search = new URLSearchParams()
-        if (params) {
+        if (params && method === 'GET') {
           for (const [key, value] of Object.entries(params)) {
             if (value !== undefined && value !== null) search.set(key, String(value))
           }
         }
         const query = search.toString()
         const url = API_BASE + '/' + action + (query ? '?' + query : '')
+        const headers = { accept: 'application/json' }
+        if (method !== 'GET') headers['content-type'] = 'application/json'
         let response
         try {
           response = await fetch(url, {
-            method: 'GET',
+            method,
             credentials: 'same-origin',
-            headers: { accept: 'application/json' },
+            headers,
             cache: 'no-store',
             signal: options?.signal,
+            ...(method === 'GET' ? {} : { body: JSON.stringify(options?.body ?? null) }),
           })
         } catch (error) {
           if (error?.name === 'AbortError') throw error
@@ -478,6 +492,8 @@ window.__ModuleLoader__.load({
       const [detailId, setDetailId] = useState(null)
       const [detail, setDetail] = useState({ status: 'idle' })
       const [detailReload, setDetailReload] = useState(0)
+      const [sharingBusy, setSharingBusy] = useState(false)
+      const [sharingError, setSharingError] = useState(null)
       const pageRef = useRef(null)
       const savedScroll = useRef(0)
       const restoreScrollPending = useRef(false)
@@ -596,6 +612,7 @@ window.__ModuleLoader__.load({
       const changeWorkspace = next => {
         if (next === workspaceId) return
         setWorkspaceId(next)
+        setSharingError(null)
         setSection('active')
         setQuery('')
         setDraft('')
@@ -605,6 +622,30 @@ window.__ModuleLoader__.load({
         savedScroll.current = 0
         restoreScrollPending.current = false
         scrollTop()
+      }
+
+      const changeSharing = async shared => {
+        if (!workspaceId) return
+        const targetWorkspaceId = workspaceId
+        setSharingBusy(true)
+        setSharingError(null)
+        try {
+          const payload = await api('sharing', null, {
+            method: 'POST',
+            body: { workspaceId: targetWorkspaceId, shared },
+          })
+          setBoot(previous => ({
+            ...previous,
+            workspaces: previous.workspaces.map(workspace =>
+              workspace.id === targetWorkspaceId
+                ? { ...workspace, shared: payload.shared }
+                : workspace),
+          }))
+        } catch (error) {
+          setSharingError(error)
+        } finally {
+          setSharingBusy(false)
+        }
       }
 
       const submitSearch = event => {
@@ -658,7 +699,7 @@ window.__ModuleLoader__.load({
             'aria-label': t('workspace'),
             onChange: event => changeWorkspace(event.target.value),
           }, boot.workspaces.map(item => h('option', { key: item.id, value: item.id },
-            item.online === false ? item.title + t('workspace.offline') : item.title))),
+            item.title + (item.online === false ? t('workspace.offline') : item.shared === true ? t('workspace.shared') : '')))),
           h('span', { className: 'fm-select-chevron' }, h(IconChevronDown))))
 
       const errorMessage = error => {
@@ -859,6 +900,18 @@ window.__ModuleLoader__.load({
               h('span', { className: 'fm-badge' }, t('readonly'))),
             h('p', { className: 'fm-subtitle' }, t('subtitle'))),
           workspacePicker),
+        h('div', { className: 'fm-sharing-row' },
+          h('label', { className: 'fm-sharing-label' },
+            h('input', {
+              type: 'checkbox',
+              checked: workspace?.shared === true,
+              disabled: sharingBusy || workspace?.online === false,
+              onChange: event => changeSharing(event.target.checked),
+            }),
+            h('span', { className: 'fm-sharing-text' }, t('sharing.label'))),
+          sharingError
+            ? h('div', { className: 'fm-sharing-error', role: 'alert' }, errorMessage(sharingError))
+            : null),
         h('div', { className: 'fm-tabs-row' },
           h('div', { className: 'fm-tabs', role: 'group', 'aria-label': t('title') },
             h('button', { type: 'button', className: 'fm-tab', 'aria-pressed': section === 'active', onClick: () => switchSection('active') }, t('tabs.posts')),
@@ -913,6 +966,6 @@ window.__ModuleLoader__.load({
       }, ForumPanelIcon))
     }
 
-    return { inject: ['slots', 'locale', 'uiSession'], apply, __test: { renderMarkdown } }
+    return { inject: ['slots', 'locale', 'uiSession'], apply, __test: { renderMarkdown, messages: MESSAGES } }
   },
 })

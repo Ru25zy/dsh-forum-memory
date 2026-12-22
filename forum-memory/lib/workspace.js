@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { stat } from 'node:fs/promises'
 import { ERROR_CODES, ForumMemoryError } from './errors.js'
+import { STORAGE_DIRECTORY, readSharingState } from './store.js'
 
 function comparable(value) {
   const resolved = path.resolve(value)
@@ -87,6 +88,7 @@ export async function listWorkspaceDescriptors(registry) {
     title: workspace.title,
     path: workspace.path,
     sessionIds: Array.isArray(workspace.sessionIds) ? [...workspace.sessionIds] : [],
+    shared: readSharingState(path.join(workspace.path, STORAGE_DIRECTORY)).shared,
     ...(await check(workspace)),
   })))
 }

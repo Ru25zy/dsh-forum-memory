@@ -1,41 +1,52 @@
 flowchart TB
-    User(["用户"])
-    Agent["Agent（当前模型）"]
+    User(["用户（owner）"])
+    Agent["Agent（当前会话）"]
 
     subgraph DSH["DSH bundle（现有 DSH Web 进程）"]
-        direction LR
         subgraph CLIENT["Client 插件"]
-            UI["Memory forum 面板<br/>列表 · 详情 · 搜索<br/>只读"]
+            UI["Memory forum 面板<br/>列表 · 详情 · 搜索 · 回收站<br/>帖子内容只读；owner 共享开关"]
         end
 
         subgraph HOST["Host 插件"]
             direction TB
-            T["forum_memory_* 工具<br/>create · update · archive<br/>get · search"]
-            M["MemoryStore<br/>唯一写入口<br/>串行写入 · 自动元数据"]
-            Q["只读查询服务"]
+            T["forum_memory_* 工具 ×7<br/>create · update · archive · restore<br/>get · search · set_sharing"]
+            C["/forum-recall<br/>仅当前工作区 · steer 候选指针"]
+            API["Web API<br/>GET 只读查询<br/>POST /sharing（owner）"]
+            R["共享读取编排<br/>includeShared · workspaceId"]
+            M["MemoryStore（每工作区）<br/>写序列 · setShared"]
+            RO["MemoryStore.openReadOnly<br/>无 writer lease"]
             V["Front Matter 校验<br/>file_hash 完整性检查"]
         end
-
-        UI -->|"只读查询"| Q
-        T -->|"写入"| M
-        T -->|"查询"| Q
-        M --> V
     end
 
-    subgraph ST["workspace/.dsh/forum-memory/"]
-        direction TB
-        P["posts/{uuid}.md<br/>权威数据"]
-        AR["archive/{uuid}.md<br/>归档目录"]
-        DB[("index.sqlite<br/>派生索引")]
-        FTS["posts_fts<br/>FTS5 · unicode61"]
+    subgraph CUR["调用方工作区<br/>.dsh/forum-memory/"]
+        CP["posts/<br/>archive/<br/>Markdown 权威"]
+        CDB[("index.sqlite<br/>posts · posts_fts<br/>archived_posts · pending_op")]
+        CSH["sharing.json"]
     end
 
-    User -->|"浏览 / 搜索"| UI
-    Agent -->|"调用工具"| T
-    M -->|"原子写入 / 更新"| P
-    M -->|"移动文件，不物理删除"| AR
-    M -->|"同步索引"| DB
-    DB --- FTS
-    Q -->|"查询活动帖"| DB
-    P -.->|"受控重建索引"| DB
-    AR -.->|"不进入活动索引"| DB
+    subgraph OTHER["已显式共享的其他工作区<br/>.dsh/forum-memory/"]
+        ODB[("index.sqlite<br/>只读查询")]
+        OSH["sharing.json<br/>shared: true"]
+    end
+
+    User -->|"浏览 / 搜索 / 切换共享"| UI
+    User -->|"/forum-recall"| C
+    Agent -->|"工具调用"| T
+    UI -->|"GET 查询"| API
+    UI -->|"POST /sharing（owner）"| API
+    API -->|"当前工作区查询 / setShared"| M
+    T -->|"当前工作区读写"| M
+    T -->|"跨区读参数"| R
+    C -->|"recall + steer"| Agent
+    C -->|"当前工作区"| M
+    R -->|"当前工作区"| M
+    R -->|"已共享来源"| RO
+    R -->|"检查共享标记"| OSH
+    RO -->|"只读 SQLite；不取写锁"| ODB
+    ODB --- OSH
+    M --> V
+    M -->|"原子写 / 归档移动"| CP
+    M -->|"同步索引与 journal"| CDB
+    M -->|"setShared / 读共享标记"| CSH
+    CDB --- CP

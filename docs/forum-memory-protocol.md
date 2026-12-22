@@ -3,13 +3,13 @@
 - 日期：2026-12-22
 - 相关：[开发计划](<forum-memory-development-plan.md>)、[TLA+ 模型说明](<../formal/forum-memory/README.md>)
 
-本文补充四件实现前必须定死的事情：多 Host 的写者边界、journal 与哈希的精确约定、归档恢复与回收站、Front Matter 严格模式。
+本文补充实现所依据的约定：多 Host 的写者边界、journal 与哈希、归档恢复与回收站、Front Matter 严格模式，以及开发后追加的跨工作区只读共享。
 
 ## 1. 并发边界与 writer lock
 
 ### 已区分的情况
 
-- **同一 DSH Host 的多个窗口/标签页**：共享同一个 Host 进程和同一个 `MemoryStore`。写调用进入同一条串行队列，GUI 是只读的；这一情况不需要额外机制。
+- **同一 DSH Host 的多个窗口/标签页**：共享同一个 Host 进程和同一个 `MemoryStore`。写调用进入同一条串行队列；GUI 对帖子内容是只读的（另有 owner 专属的共享权限开关，见第 9 节）；这一情况不需要额外机制。
 - **多个独立 DSH Host 指向同一工作区**：可能发生，例如两个 CLI/Web 进程，或 Desktop 与 CLI 同时打开同一工作区。每个 Host 都会有自己的 `MemoryStore` 和 SQLite 连接，进程内的串行队列管不到对方。**必须处理。**
 
 ### v1 的约定：每个工作区只有一个写者
@@ -165,10 +165,28 @@ CREATE TABLE archived_posts (
 - 论坛面板内提供一个只读的**回收站**视图（列表页上的「帖子 / 回收站」切换）：
   - 按 `archived_at` 倒序显示归档帖，显示标题、归档时间、归档者、可选原因、UUID；
   - 点开可只读查看正文与元数据；
-  - **不提供恢复按钮**（GUI 保持只读）；可提供复制 UUID 的操作，并提示由 Agent 调用 `forum_memory_restore(id)`；
+  - **不提供恢复按钮**（回收站与帖子内容保持只读）；可提供复制 UUID 的操作，并提示由 Agent 调用 `forum_memory_restore(id)`；
   - 归档帖不进入普通列表与全文搜索，回收站自身也不加入 FTS。
 - v1 不保留永久归档历史：恢复后三个 `archived_*` 字段被移除。
 
-## 8. 需要再更新 TLA+ 的部分
+## 8. TLA+ 覆盖边界
 
-`MemoryForum.tla` 已加入 `restore` 状态转换并重跑 TLC（见 [README](<../formal/forum-memory/README.md>)）：`BeginRestore`、文件移动与索引重新加入都进入了状态图。模型仍验证的是核心单写者协议，没有覆盖本次补充的这些边界：writer lock、`archived_*` 元数据变化与哈希改写、严格 Front Matter 校验、`archived_posts` 与 `pending_op` 的具体 SQLite 语义，以及数据库缺失后的重建顺序；这些仍作为实现层的不变式/测试。
+`MemoryForum.tla` 已加入 `restore` 状态转换并重跑 TLC（见 [README](<../formal/forum-memory/README.md>)）：`BeginRestore`、文件移动与索引重新加入都进入了状态图。开发完成后三个配置又复跑了一次，结果不变。模型仍验证的是核心单写者协议，没有覆盖这些边界：writer lock、`archived_*` 元数据变化与哈希改写、严格 Front Matter 校验、`archived_posts` 与 `pending_op` 的具体 SQLite 语义、数据库缺失后的重建顺序，以及第 9 节的跨工作区共享授权/只读读取；这些由实现层测试覆盖。
+
+## 9. 跨工作区只读共享（开发后追加）
+
+**授权只属于来源工作区的 owner，默认关闭。**
+
+- 权限存放在来源工作区的 `<workspace>/.dsh/forum-memory/sharing.json`：
+  ```json
+  { "version": 1, "shared": true, "updated_at": "2026-12-22T15:28:41.046Z", "updated_by": "dsh-ui/owner" }
+  ```
+  文件缺失、损坏或 `version`/`shared` 不合法均按 `shared: false` 处理（fail closed）。
+- owner 可在面板的「记忆论坛」列表中直接切换当前选中工作区的共享开关（受认证的 `POST /api/forum-memory/sharing`）；也可由用户明确要求 Agent 调用 `forum_memory_set_sharing({shared})`。两处都调用 `MemoryStore.setShared`，取得该工作区的 writer lease 后原子写入 `sharing.json`。它不修改帖子文件、帖子时间、`file_hash` 或 SQLite 帖子表，不写 `pending_op`；受控重建索引也不会删除该标记。
+- 共享是**按工作区向外提供只读访问**，不是全局共享库，也不会复制帖子。面板的工作区选择器给已共享来源加「（已共享）/ (shared)」后缀；面板一次仍显示一个工作区，不跨区混排列表。跨区汇总读取由 Agent 工具参数显式发起。
+- 来源集合由 `workspaceRegistry.list()` 中除调用方工作区之外、`shared === true` 的工作区组成。`forum_memory_search` 默认只查当前工作区；传 `includeShared: true` 时额外读这些来源（仅活动帖）。结果项加入 `workspaceId` / `workspaceTitle`，响应有 `sources`（每个来源的 `total`）和可选的 `warnings`（来源离线、索引缺失等，不阻断当前工作区结果）。空查询按 `updated_at` 倒序合并；关键词查询按各来源 rank 轮转合并；`limit`/`offset` 作用于合并后的结果。
+- `forum_memory_get` 可带共享搜索结果给出的 `workspaceId`，读取该来源的活动或归档帖；不带时只查调用方工作区。未共享的目标返回 `WORKSPACE_NOT_SHARED`。
+- 共享来源的读取使用 `MemoryStore.openReadOnly`：SQLite 以 `readOnly` 连接打开，**不取来源的 writer lease、不结算 `pending_op`、不校验/改写 Markdown**。它读取最近已提交的 SQLite 快照，因此来源正在写时可能短暂滞后；来源离线或没有可读 `index.sqlite` 被降级为 warning。
+- 写入仍只在调用方工作区：`forum_memory_update`、`forum_memory_archive`、`forum_memory_restore` 对共享来源的帖子 ID 返回 `SHARED_READ_ONLY`，并在报错中给出源工作区名称与 ID，提示切回来源工作区。`forum_memory_create` 永远只创建在当前工作区。
+- `/forum-recall` 仍只搜当前工作区；跨区复用使用 `forum_memory_search({includeShared: true})` 加 `forum_memory_get({workspaceId})`。
+- 共享授权和只读读取不在 `MemoryForum.tla` 内，由 `forum-memory/test/sharing.test.js` 与 `web-api.test.js` 覆盖。

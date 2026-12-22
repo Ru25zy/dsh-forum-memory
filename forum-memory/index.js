@@ -9,6 +9,7 @@ import { createForumTools } from './lib/tools.js'
 import { createForumWebHandler, FORUM_API_PREFIX } from './lib/web-api.js'
 import { StoreManager } from './lib/store-manager.js'
 import { createRecallCommand } from './lib/recall-command.js'
+import { hostLocale } from './lib/host-locale.js'
 
 export const name = 'forum-memory'
 export const inject = ['tools', 'webServer', 'workspaceRegistry']
@@ -37,7 +38,11 @@ export function apply(ctx) {
   // explicit, per-invocation path that injects candidate post IDs; it never
   // runs automatically on ordinary turns.
   ctx.inject(['commands'], commandCtx => {
-    commandCtx.commands.register(createRecallCommand({ registry, getStore }))
+    commandCtx.commands.register(createRecallCommand({
+      registry,
+      getStore,
+      getLocale: () => hostLocale(ctx),
+    }))
   })
 
   ctx.effect(() => () => stores.closeAll(), 'forum-memory: close workspace stores')

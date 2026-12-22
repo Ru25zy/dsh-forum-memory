@@ -1,5 +1,6 @@
 # Forum posts are hashed byte-for-byte; avoid CRLF conversion if they are ever
 # committed. Other Markdown documentation also stays LF for consistency.
 *.md text eol=lf
+*.mmd text eol=lf
 *.jar binary
 *.png binary

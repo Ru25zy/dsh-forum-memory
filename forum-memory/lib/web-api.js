@@ -23,6 +23,8 @@ function statusFor(error) {
     case ERROR_CODES.WORKSPACE_NOT_FOUND:
     case ERROR_CODES.NOT_FOUND:
       return 404
+    case ERROR_CODES.WORKSPACE_NOT_SHARED:
+      return 403
     case ERROR_CODES.WORKSPACE_BUSY:
     case ERROR_CODES.WORKSPACE_OFFLINE:
     case ERROR_CODES.INTEGRITY_ERROR:
@@ -54,9 +56,32 @@ function pageFromUrl(url) {
   return { limit, offset }
 }
 
+async function readJsonBody(req) {
+  const chunks = []
+  let size = 0
+  for await (const chunk of req) {
+    size += chunk.length
+    if (size > 4096) {
+      throw new ForumMemoryError(ERROR_CODES.INVALID_INPUT, 'request body is too large')
+    }
+    chunks.push(chunk)
+  }
+  let parsed
+  try {
+    parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  } catch {
+    throw new ForumMemoryError(ERROR_CODES.INVALID_INPUT, 'request body must be valid JSON')
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new ForumMemoryError(ERROR_CODES.INVALID_INPUT, 'request body must be a JSON object')
+  }
+  return parsed
+}
+
 /**
- * Build the read-only HTTP handler for the forum-memory panel.
- * It registers no write endpoint; only GET is accepted.
+ * Build the HTTP handler for the forum-memory panel. Reads are GET; the sole
+ * write endpoint is an owner-only POST that toggles read-only sharing for
+ * the selected workspace. Post content remains Agent-tool-only.
  *
  * @param {{ registry: { list: () => any[], get: (id: string) => any | undefined }, getStore: (workspacePath: string) => Promise<any> }} deps
  */
@@ -71,11 +96,6 @@ export function createForumWebHandler({ registry, getStore }) {
   return async function handleForumRequest(req, res, peer) {
     if (peer?.principal?.kind !== 'owner') {
       sendJson(res, 403, { error: { code: 'FORBIDDEN', message: 'owner access required' } })
-      return
-    }
-    if (req.method !== 'GET') {
-      res.setHeader('allow', 'GET')
-      sendJson(res, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'only GET is supported' } })
       return
     }
 
@@ -93,6 +113,36 @@ export function createForumWebHandler({ registry, getStore }) {
     const action = url.pathname.slice(FORUM_API_PREFIX.length).replace(/^\/+|\/+$/g, '')
 
     try {
+      if (action === 'sharing') {
+        if (req.method !== 'POST') {
+          res.setHeader('allow', 'POST')
+          sendJson(res, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'only POST is supported for sharing' } })
+          return
+        }
+        const body = await readJsonBody(req)
+        if (typeof body.workspaceId !== 'string' || body.workspaceId.length === 0) {
+          throw new ForumMemoryError(ERROR_CODES.INVALID_INPUT, 'workspaceId is required')
+        }
+        if (typeof body.shared !== 'boolean') {
+          throw new ForumMemoryError(ERROR_CODES.INVALID_INPUT, 'shared must be a boolean')
+        }
+        const workspace = workspaceById(registry, body.workspaceId)
+        const store = await getStore(workspace.path)
+        const state = store.setShared(body.shared, 'dsh-ui/owner')
+        sendJson(res, 200, {
+          workspaceId: workspace.id,
+          workspaceTitle: workspace.title,
+          shared: state.shared,
+          updatedAt: state.updated_at,
+          updatedBy: state.updated_by,
+        })
+        return
+      }
+      if (req.method !== 'GET') {
+        res.setHeader('allow', 'GET')
+        sendJson(res, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'only GET is supported' } })
+        return
+      }
       if (action === 'workspaces') {
         sendJson(res, 200, { workspaces: await listWorkspaceDescriptors(registry) })
         return
