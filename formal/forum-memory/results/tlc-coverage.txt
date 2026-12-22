@@ -1,0 +1,229 @@
+TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
+Running breadth-first search Model-Checking with fp 15 and seed 2950885140070164175 with 4 workers on 8 cores with 1820MB heap and 64MB offheap memory [pid: 36636] (Windows 11 10.0 amd64, Microsoft 21.0.10 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>\formal\forum-memory\MemoryForum.tla
+Parsing file <TLC-temp>\Naturals.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <TLC-temp>\FiniteSets.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <TLC-temp>\_TLCTrace.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file <TLC-temp>\Sequences.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <TLC-temp>\TLC.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <TLC-temp>\TLCExt.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file <TLC-temp>\Integers.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module MemoryForum
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module MemoryForum
+Starting... (2026-12-22 20:20:55)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-22 20:20:55.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.2E-14
+The coverage statistics at 2026-12-22 20:20:55 (see https://explain.tlapl.us/module-coverage-statistics for how to interpret the following statistics).
+<index line 52, col 3 to line 52, col 7 of module MemoryForum>: 108
+<archived line 51, col 3 to line 51, col 10 of module MemoryForum>: 17
+<origin line 56, col 3 to line 56, col 8 of module MemoryForum>: 34
+<crashed line 54, col 3 to line 54, col 9 of module MemoryForum>: 2
+<journal line 53, col 3 to line 53, col 9 of module MemoryForum>: 31
+<active line 50, col 3 to line 50, col 8 of module MemoryForum>: 108
+<clock line 55, col 3 to line 55, col 7 of module MemoryForum>: 4
+<Init line 63, col 1 to line 63, col 4 of module MemoryForum>: 1:1
+  line 64, col 3 to line 70, col 26 of module MemoryForum: 1
+<BeginCreate line 79, col 1 to line 79, col 21 of module MemoryForum>: 60:60
+  line 73, col 6 to line 73, col 13 of module MemoryForum: 4924
+  |line 73, col 7 to line 73, col 13 of module MemoryForum: 4864
+  line 74, col 6 to line 74, col 21 of module MemoryForum: 2492
+  |line 74, col 7 to line 74, col 21 of module MemoryForum: 2432
+  line 75, col 6 to line 75, col 19 of module MemoryForum: 60
+  |line 75, col 6 to line 75, col 10 of module MemoryForum: 736
+  |line 75, col 14 to line 75, col 19 of module MemoryForum: 736
+  line 81, col 6 to line 81, col 27 of module MemoryForum: 200
+  |line 81, col 7 to line 81, col 27 of module MemoryForum: 140
+  line 82, col 6 to line 82, col 29 of module MemoryForum: 128
+  |line 82, col 7 to line 82, col 29 of module MemoryForum: 68
+  line 83, col 6 to line 83, col 100 of module MemoryForum: 60
+  line 84, col 6 to line 84, col 23 of module MemoryForum: 60
+  line 85, col 6 to line 85, col 59 of module MemoryForum: 60
+<BeginUpdate line 87, col 1 to line 87, col 21 of module MemoryForum>: 72:72
+  line 73, col 6 to line 73, col 13 of module MemoryForum: 4936
+  |line 73, col 7 to line 73, col 13 of module MemoryForum: 4864
+  line 74, col 6 to line 74, col 21 of module MemoryForum: 2504
+  |line 74, col 7 to line 74, col 21 of module MemoryForum: 2432
+  line 75, col 6 to line 75, col 19 of module MemoryForum: 72
+  |line 75, col 6 to line 75, col 10 of module MemoryForum: 736
+  |line 75, col 14 to line 75, col 19 of module MemoryForum: 736
+  line 89, col 6 to line 89, col 26 of module MemoryForum: 212
+  |line 89, col 6 to line 89, col 18 of module MemoryForum: 140
+  line 90, col 6 to line 90, col 25 of module MemoryForum: 144
+  |line 90, col 6 to line 90, col 17 of module MemoryForum: 72
+  line 91, col 6 to line 91, col 100 of module MemoryForum: 72
+  line 92, col 6 to line 92, col 23 of module MemoryForum: 72
+  line 93, col 6 to line 93, col 59 of module MemoryForum: 72
+<BeginArchive line 95, col 1 to line 95, col 22 of module MemoryForum>: 72:72
+  line 73, col 6 to line 73, col 13 of module MemoryForum: 4936
+  |line 73, col 7 to line 73, col 13 of module MemoryForum: 4864
+  line 74, col 6 to line 74, col 21 of module MemoryForum: 2504
+  |line 74, col 7 to line 74, col 21 of module MemoryForum: 2432
+  line 75, col 6 to line 75, col 19 of module MemoryForum: 72
+  |line 75, col 6 to line 75, col 10 of module MemoryForum: 736
+  |line 75, col 14 to line 75, col 19 of module MemoryForum: 736
+  line 97, col 6 to line 97, col 26 of module MemoryForum: 212
+  |line 97, col 6 to line 97, col 18 of module MemoryForum: 140
+  line 98, col 6 to line 98, col 25 of module MemoryForum: 144
+  |line 98, col 6 to line 98, col 17 of module MemoryForum: 72
+  line 99, col 6 to line 99, col 101 of module MemoryForum: 72
+  line 100, col 6 to line 100, col 23 of module MemoryForum: 72
+  line 101, col 6 to line 101, col 59 of module MemoryForum: 72
+<BeginRestore line 103, col 1 to line 103, col 22 of module MemoryForum>: 8:8
+  line 73, col 6 to line 73, col 13 of module MemoryForum: 4872
+  |line 73, col 7 to line 73, col 13 of module MemoryForum: 4864
+  line 74, col 6 to line 74, col 21 of module MemoryForum: 2440
+  |line 74, col 7 to line 74, col 21 of module MemoryForum: 2432
+  line 75, col 6 to line 75, col 19 of module MemoryForum: 8
+  |line 75, col 6 to line 75, col 10 of module MemoryForum: 736
+  |line 75, col 14 to line 75, col 19 of module MemoryForum: 736
+  line 105, col 6 to line 105, col 28 of module MemoryForum: 148
+  |line 105, col 6 to line 105, col 20 of module MemoryForum: 140
+  line 106, col 6 to line 106, col 27 of module MemoryForum: 16
+  |line 106, col 7 to line 106, col 27 of module MemoryForum: 8
+  line 107, col 6 to line 107, col 26 of module MemoryForum: 16
+  |line 107, col 7 to line 107, col 26 of module MemoryForum: 8
+  line 108, col 6 to line 108, col 101 of module MemoryForum: 8
+  line 109, col 6 to line 109, col 23 of module MemoryForum: 8
+  line 110, col 6 to line 110, col 59 of module MemoryForum: 8
+<FileWrite line 114, col 1 to line 114, col 9 of module MemoryForum>: 212:212
+  line 115, col 6 to line 115, col 13 of module MemoryForum: 1428
+  |line 115, col 7 to line 115, col 13 of module MemoryForum: 1216
+  line 116, col 6 to line 116, col 20 of module MemoryForum: 820
+  |line 116, col 6 to line 116, col 12 of module MemoryForum: 608
+  line 118, col 14 to line 118, col 28 of module MemoryForum: 484
+  |line 118, col 14 to line 118, col 17 of module MemoryForum: 424
+  line 119, col 14 to line 119, col 39 of module MemoryForum: 180
+  |line 119, col 15 to line 119, col 39 of module MemoryForum: 120
+  line 120, col 14 to line 122, col 65 of module MemoryForum: 60
+  line 123, col 14 to line 124, col 77 of module MemoryForum: 60
+  line 125, col 14 to line 125, col 67 of module MemoryForum: 60
+  line 126, col 14 to line 126, col 28 of module MemoryForum: 496
+  |line 126, col 14 to line 126, col 17 of module MemoryForum: 424
+  line 127, col 14 to line 127, col 38 of module MemoryForum: 216
+  |line 127, col 14 to line 127, col 30 of module MemoryForum: 144
+  line 128, col 14 to line 128, col 49 of module MemoryForum: 72
+  |line 128, col 14 to line 128, col 40 of module MemoryForum: 144
+  |line 128, col 44 to line 128, col 49 of module MemoryForum: 144
+  line 129, col 14 to line 134, col 43 of module MemoryForum: 72
+  line 135, col 14 to line 135, col 75 of module MemoryForum: 72
+  line 136, col 14 to line 136, col 29 of module MemoryForum: 496
+  |line 136, col 14 to line 136, col 17 of module MemoryForum: 424
+  line 137, col 14 to line 137, col 38 of module MemoryForum: 216
+  |line 137, col 14 to line 137, col 30 of module MemoryForum: 144
+  line 138, col 14 to line 138, col 41 of module MemoryForum: 144
+  |line 138, col 15 to line 138, col 41 of module MemoryForum: 72
+  line 139, col 14 to line 139, col 60 of module MemoryForum: 72
+  line 140, col 14 to line 140, col 75 of module MemoryForum: 72
+  line 141, col 14 to line 141, col 65 of module MemoryForum: 72
+  line 142, col 14 to line 142, col 29 of module MemoryForum: 432
+  |line 142, col 14 to line 142, col 17 of module MemoryForum: 424
+  line 143, col 14 to line 143, col 40 of module MemoryForum: 24
+  |line 143, col 14 to line 143, col 32 of module MemoryForum: 16
+  line 144, col 14 to line 144, col 39 of module MemoryForum: 16
+  |line 144, col 15 to line 144, col 39 of module MemoryForum: 8
+  line 145, col 14 to line 145, col 73 of module MemoryForum: 8
+  line 146, col 14 to line 146, col 64 of module MemoryForum: 8
+  line 147, col 14 to line 147, col 65 of module MemoryForum: 8
+<Commit line 151, col 1 to line 151, col 6 of module MemoryForum>: 152:212
+  line 152, col 6 to line 152, col 13 of module MemoryForum: 1428
+  |line 152, col 7 to line 152, col 13 of module MemoryForum: 1216
+  line 153, col 6 to line 153, col 20 of module MemoryForum: 820
+  |line 153, col 6 to line 153, col 12 of module MemoryForum: 608
+  line 154, col 6 to line 154, col 65 of module MemoryForum: 636
+  |line 154, col 6 to line 154, col 34 of module MemoryForum: 424
+  |line 154, col 38 to line 154, col 65 of module MemoryForum: 424
+  line 155, col 6 to line 155, col 85 of module MemoryForum: 212
+  line 156, col 6 to line 156, col 25 of module MemoryForum: 212
+  line 157, col 6 to line 157, col 59 of module MemoryForum: 212
+<Crash line 161, col 1 to line 161, col 5 of module MemoryForum>: 608:608
+  line 162, col 6 to line 162, col 13 of module MemoryForum: 1824
+  |line 162, col 7 to line 162, col 13 of module MemoryForum: 1216
+  line 163, col 6 to line 163, col 20 of module MemoryForum: 608
+  line 164, col 6 to line 164, col 66 of module MemoryForum: 608
+<Recover line 169, col 1 to line 169, col 7 of module MemoryForum>: 31:608
+  line 170, col 6 to line 170, col 12 of module MemoryForum: 608
+  line 171, col 6 to line 171, col 20 of module MemoryForum: 608
+  line 172, col 6 to line 172, col 25 of module MemoryForum: 608
+  line 173, col 6 to line 173, col 21 of module MemoryForum: 608
+  line 174, col 6 to line 174, col 50 of module MemoryForum: 608
+<TypeOK line 190, col 1 to line 190, col 6 of module MemoryForum>
+  line 191, col 3 to line 197, col 56 of module MemoryForum: 1216
+<AbsentNormalized line 199, col 1 to line 199, col 16 of module MemoryForum>
+  line 200, col 3 to line 204, col 59 of module MemoryForum: 1216
+  |line 201, col 5 to line 204, col 59 of module MemoryForum: 2432
+  ||line 201, col 9 to line 201, col 56 of module MemoryForum: 2432
+  |||line 201, col 9 to line 201, col 30 of module MemoryForum: 2432
+  |||line 201, col 35 to line 201, col 56 of module MemoryForum: 968
+  ||line 202, col 9 to line 202, col 60 of module MemoryForum: 2432
+  |||line 202, col 9 to line 202, col 32 of module MemoryForum: 2432
+  |||line 202, col 37 to line 202, col 60 of module MemoryForum: 2152
+  ||line 203, col 9 to line 203, col 54 of module MemoryForum: 2432
+  |||line 203, col 9 to line 203, col 29 of module MemoryForum: 2432
+  |||line 203, col 34 to line 203, col 54 of module MemoryForum: 960
+  ||line 204, col 9 to line 204, col 58 of module MemoryForum: 2432
+  |||line 204, col 9 to line 204, col 30 of module MemoryForum: 2432
+  |||line 204, col 35 to line 204, col 58 of module MemoryForum: 688
+  |line 200, col 12 to line 200, col 21 of module MemoryForum: 1216
+  |line 200, col 31 to line 200, col 37 of module MemoryForum: 1216
+<QuiescentConsistent line 208, col 1 to line 208, col 19 of module MemoryForum>
+  line 209, col 3 to line 209, col 50 of module MemoryForum: 1216
+  |line 209, col 4 to line 209, col 31 of module MemoryForum: 1216
+  ||line 209, col 4 to line 209, col 11 of module MemoryForum: 1216
+  ||line 209, col 16 to line 209, col 31 of module MemoryForum: 608
+  |line 209, col 37 to line 209, col 50 of module MemoryForum: 184
+<ArchiveInactive line 214, col 1 to line 214, col 15 of module MemoryForum>
+  line 215, col 3 to line 216, col 53 of module MemoryForum: 1216
+  |line 216, col 5 to line 216, col 53 of module MemoryForum: 2432
+  ||line 216, col 5 to line 216, col 27 of module MemoryForum: 2432
+  ||line 216, col 32 to line 216, col 53 of module MemoryForum: 280
+  |line 215, col 12 to line 215, col 21 of module MemoryForum: 1216
+  |line 215, col 31 to line 215, col 37 of module MemoryForum: 1216
+<MetadataStable line 220, col 1 to line 220, col 14 of module MemoryForum>
+  line 221, col 3 to line 227, col 65 of module MemoryForum: 1216
+  |line 222, col 5 to line 227, col 65 of module MemoryForum: 2432
+  ||line 222, col 9 to line 224, col 62 of module MemoryForum: 2432
+  |||line 222, col 9 to line 222, col 29 of module MemoryForum: 2432
+  |||line 223, col 11 to line 224, col 62 of module MemoryForum: 1464
+  ||line 225, col 9 to line 227, col 64 of module MemoryForum: 2432
+  |||line 225, col 9 to line 225, col 31 of module MemoryForum: 2432
+  |||line 226, col 11 to line 227, col 64 of module MemoryForum: 280
+  |line 221, col 12 to line 221, col 21 of module MemoryForum: 1216
+  |line 221, col 31 to line 221, col 37 of module MemoryForum: 1216
+<TimestampsOrdered line 229, col 1 to line 229, col 17 of module MemoryForum>
+  line 230, col 3 to line 232, col 90 of module MemoryForum: 1216
+  |line 231, col 5 to line 232, col 90 of module MemoryForum: 2432
+  ||line 231, col 9 to line 231, col 83 of module MemoryForum: 2432
+  |||line 231, col 9 to line 231, col 29 of module MemoryForum: 2432
+  |||line 231, col 34 to line 231, col 83 of module MemoryForum: 1464
+  ||line 232, col 9 to line 232, col 89 of module MemoryForum: 2432
+  |||line 232, col 9 to line 232, col 31 of module MemoryForum: 2432
+  |||line 232, col 36 to line 232, col 89 of module MemoryForum: 280
+  |line 230, col 12 to line 230, col 21 of module MemoryForum: 1216
+  |line 230, col 31 to line 230, col 37 of module MemoryForum: 1216
+<OriginPresent line 235, col 1 to line 235, col 13 of module MemoryForum>
+  line 236, col 3 to line 237, col 79 of module MemoryForum: 1216
+  |line 237, col 5 to line 237, col 79 of module MemoryForum: 2432
+  ||line 237, col 6 to line 237, col 53 of module MemoryForum: 2432
+  |||line 237, col 6 to line 237, col 26 of module MemoryForum: 2432
+  |||line 237, col 31 to line 237, col 53 of module MemoryForum: 968
+  ||line 237, col 59 to line 237, col 79 of module MemoryForum: 1744
+  |line 236, col 12 to line 236, col 21 of module MemoryForum: 1216
+  |line 236, col 31 to line 236, col 37 of module MemoryForum: 1216
+End of statistics.
+1853 states generated, 1216 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 11.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 2).
+Finished in 00s at (2026-12-22 20:20:55)

@@ -1,0 +1,32 @@
+TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
+Running breadth-first search Model-Checking with fp 7 and seed 1926482382851102545 with 4 workers on 8 cores with 3641MB heap and 64MB offheap memory [pid: 9964] (Windows 11 10.0 amd64, Amazon.com Inc. 24.0.2 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>\formal\forum-memory\MemoryForum.tla
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-ws2\tlc-6607308007609879699\Naturals.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-ws2\tlc-6607308007609879699\FiniteSets.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-ws2\tlc-6607308007609879699\_TLCTrace.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-ws2\tlc-6607308007609879699\Sequences.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-ws2\tlc-6607308007609879699\TLC.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-ws2\tlc-6607308007609879699\TLCExt.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file <TLC-temp>\dsh-forum-memory-tlc-ws2\tlc-6607308007609879699\Integers.tla (jar:file:/<repo>/tools/tlaplus/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module MemoryForum
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module MemoryForum
+Starting... (2026-12-22 20:24:06)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-22 20:24:06.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.1E-12
+9393 states generated, 6200 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 11.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 13 and the 95th percentile is 2).
+Finished in 00s at (2026-12-22 20:24:06)

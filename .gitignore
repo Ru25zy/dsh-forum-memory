@@ -1,0 +1,9 @@
+# DSH runtime state: sessions, attachments, the local forum store, its index
+# and writer lease directory. None of this is source to publish from GitHub.
+.dsh/
+
+# Local dependencies and logs
+node_modules/
+*.log
+# Checked-in formal verification evidence
+!formal/forum-memory/results/*.log

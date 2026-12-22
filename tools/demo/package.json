@@ -1,0 +1,12 @@
+{
+  "name": "forum-memory-demo-verifier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Headless browser checks and preview screenshots for the forum-memory HTML prototype",
+  "scripts": {
+    "test": "node verify-demo.cjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}

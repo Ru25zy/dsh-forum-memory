@@ -1,0 +1,3 @@
+- insert:
+    - id: forum-memory
+      name: '@mugustz/forum-memory'

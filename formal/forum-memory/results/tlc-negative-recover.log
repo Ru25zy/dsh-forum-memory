@@ -1,0 +1,260 @@
+TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
+Running breadth-first search Model-Checking with fp 35 and seed 3469001590158016324 with 2 workers on 8 cores with 1820MB heap and 64MB offheap memory [pid: 28340] (Windows 11 10.0 amd64, Microsoft 21.0.10 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>\formal\forum-memory\mutations\MemoryForumRecoverBug.tla
+Parsing file <TLC-temp>\tlc-4496790818450414123\Naturals.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <TLC-temp>\tlc-4496790818450414123\FiniteSets.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <TLC-temp>\tlc-4496790818450414123\_TLCTrace.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file <TLC-temp>\tlc-4496790818450414123\Sequences.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <TLC-temp>\tlc-4496790818450414123\TLC.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <TLC-temp>\tlc-4496790818450414123\TLCExt.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file <TLC-temp>\tlc-4496790818450414123\Integers.tla (jar:file:/<repo>/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module MemoryForumRecoverBug
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module MemoryForumRecoverBug
+Starting... (2026-12-22 20:21:29)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-22 20:21:29.
+Error: Invariant QuiescentConsistent is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ index = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ archived = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ origin = [ w1 |->
+      << [present |-> FALSE, author |-> "mA", createdAt |-> 0],
+         [present |-> FALSE, author |-> "mA", createdAt |-> 0] >> ]
+/\ crashed = FALSE
+/\ journal = [ w |-> "w1",
+  id |-> 1,
+  pending |-> FALSE,
+  op |-> "none",
+  model |-> "mA",
+  time |-> 0 ]
+/\ active = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ clock = 0
+
+State 2: <BeginCreate("w1",1,"mA") line 80, col 3 to line 85, col 59 of module MemoryForumRecoverBug>
+/\ index = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ archived = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ origin = [ w1 |->
+      << [present |-> FALSE, author |-> "mA", createdAt |-> 0],
+         [present |-> FALSE, author |-> "mA", createdAt |-> 0] >> ]
+/\ crashed = FALSE
+/\ journal = [ w |-> "w1",
+  id |-> 1,
+  pending |-> TRUE,
+  op |-> "create",
+  model |-> "mA",
+  time |-> 0 ]
+/\ active = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ clock = 1
+
+State 3: <FileWrite line 115, col 3 to line 147, col 65 of module MemoryForumRecoverBug>
+/\ index = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ archived = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ origin = [ w1 |->
+      << [present |-> TRUE, author |-> "mA", createdAt |-> 0],
+         [present |-> FALSE, author |-> "mA", createdAt |-> 0] >> ]
+/\ crashed = FALSE
+/\ journal = [ w |-> "w1",
+  id |-> 1,
+  pending |-> TRUE,
+  op |-> "create",
+  model |-> "mA",
+  time |-> 0 ]
+/\ active = [ w1 |->
+      << [ present |-> TRUE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ clock = 1
+
+State 4: <Crash line 162, col 3 to line 164, col 66 of module MemoryForumRecoverBug>
+/\ index = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ archived = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ origin = [ w1 |->
+      << [present |-> TRUE, author |-> "mA", createdAt |-> 0],
+         [present |-> FALSE, author |-> "mA", createdAt |-> 0] >> ]
+/\ crashed = TRUE
+/\ journal = [ w |-> "w1",
+  id |-> 1,
+  pending |-> TRUE,
+  op |-> "create",
+  model |-> "mA",
+  time |-> 0 ]
+/\ active = [ w1 |->
+      << [ present |-> TRUE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ clock = 1
+
+State 5: <Recover line 170, col 3 to line 174, col 50 of module MemoryForumRecoverBug>
+/\ index = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ archived = [ w1 |->
+      << [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ origin = [ w1 |->
+      << [present |-> TRUE, author |-> "mA", createdAt |-> 0],
+         [present |-> FALSE, author |-> "mA", createdAt |-> 0] >> ]
+/\ crashed = FALSE
+/\ journal = [ w |-> "w1",
+  id |-> 1,
+  pending |-> FALSE,
+  op |-> "none",
+  model |-> "mA",
+  time |-> 0 ]
+/\ active = [ w1 |->
+      << [ present |-> TRUE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ],
+         [ present |-> FALSE,
+           author |-> "mA",
+           createdAt |-> 0,
+           updatedAt |-> 0,
+           lastEditedBy |-> "mA" ] >> ]
+/\ clock = 1
+
+48 states generated, 44 distinct states found, 23 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-22 20:21:29)
+Trace exploration spec path: <repo>\formal\forum-memory\mutations\MemoryForumRecoverBug_TTrace_1797942089.tla

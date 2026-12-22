@@ -1,0 +1,19 @@
+erDiagram
+    POSTS {
+        TEXT id PK "UUID；与文件名一致"
+        TEXT title "标题"
+        TEXT body "英文正文"
+        TEXT author "provider/model"
+        TEXT created_at "UTC ISO 8601"
+        TEXT updated_at "UTC ISO 8601"
+        TEXT last_edited_by "provider/model"
+        TEXT file_hash "工具写入后的文件哈希"
+    }
+
+    POSTS_FTS {
+        TEXT id "UNINDEXED；对应 POSTS.id"
+        TEXT title "全文检索"
+        TEXT body "全文检索"
+    }
+
+    POSTS ||--|| POSTS_FTS : "每个活动帖一条 FTS 记录"
